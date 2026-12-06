@@ -1,0 +1,10 @@
+# quick_run.py needs only these four:
+torch>=2.0
+numpy>=1.24
+scipy>=1.10
+soundfile>=0.12
+
+# additionally required by the full study:
+matplotlib>=3.7      # make_plots.py
+pesq>=0.0.4          # independent_metrics.py
+pystoi>=0.3.3        # independent_metrics.py
