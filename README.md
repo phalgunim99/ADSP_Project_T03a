@@ -10,21 +10,37 @@ none of them were fitted to.
 
 ---
 
-## Quick run
+## How to run
+
+**In Colab, installing nothing:** open `FIR_psychoacoustic_3a_colab.ipynb` and choose
+*Runtime -> Run all*. It clones both repositories, fetches exactly the speech files the
+fixed split uses, rebuilds the dataset, and runs the whole study: the verification check,
+the matched-distortion comparison, the figures, the audio examples and the PESQ/STOI
+tests. `FAST = True` in cell 0 (the default) restricts the gradient runs to L = 32 and
+takes roughly 15 min on a free CPU runtime; `FAST = False` runs the full
+L in {16, 32, 64} sweep.
+
+**Locally, verification check only:**
 
 ```bash
 python quick_run.py
 ```
 
-Runs end to end from a clean checkout: fetches the loss module, fetches exactly the
-speech files the fixed split uses, rebuilds the dataset, and prints the verification
-check against its threshold.
-
 | | |
 | --- | --- |
-| Runtime, cold (nothing cached) | **219 s** |
-| Runtime, warm (data already present) | 131 s |
-| Hardware | 2 × Intel Xeon @ 2.30 GHz, 7 GB RAM, **CPU only**, no GPU |
+| Runtime, cold (nothing cached) | **189 s** |
+| Hardware | Apple M4, macOS, **CPU only**, no GPU |
+| numpy BLAS backend | Accelerate |
+
+The notebook and `quick_run.py` build the same dataset from the same seeds and solve for
+the same filters; the shared definitions in the notebook are copies of those in
+`common.py` and `build_data.py`.
+
+**On Apple silicon the run prints `RuntimeWarning: divide by zero`, `overflow` and
+`invalid value encountered in matmul`.** These come from numpy's Accelerate backend
+rather than from this code; numpy's 2.3.0 release notes describe them as a known
+Accelerate problem, harmless, with a fix promised by Apple. The verification check below
+passes with six orders of magnitude of margin on the same run that prints them.
 
 The full study is `run_all.py` (~70 min).
 
