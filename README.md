@@ -20,11 +20,41 @@ tests. `FAST = True` in cell 0 (the default) restricts the gradient runs to L = 
 takes roughly 15 min on a free CPU runtime; `FAST = False` runs the full
 L in {16, 32, 64} sweep.
 
-**Locally, verification check only:**
+### Running locally
+
+Complete sequence from nothing. **macOS or Linux**, in Terminal:
 
 ```bash
+git clone https://gitlab.tu-ilmenau.de/phmi2765/ADSP_Project_T03a.git
+cd ADSP_Project_T03a
+python3 -m venv .venv
+source .venv/bin/activate
+pip install torch numpy scipy soundfile
 python quick_run.py
 ```
+
+**Windows**, in PowerShell:
+
+```powershell
+git clone https://gitlab.tu-ilmenau.de/phmi2765/ADSP_Project_T03a.git
+cd ADSP_Project_T03a
+python -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.venv\Scripts\Activate.ps1
+pip install torch numpy scipy soundfile
+python quick_run.py
+```
+
+The `Set-ExecutionPolicy` line applies to that PowerShell window only; Windows blocks the
+virtual-environment activation script by default. Do not wrap the run in
+`Measure-Command` -- it discards the script's output. `quick_run.py` prints its own
+elapsed time.
+
+The `pip install` step downloads about 1 GB, almost all of it PyTorch.
+
+`quick_run.py` runs the verification check and the degeneracy headline, and nothing else:
+about three minutes. It does not produce the figures, the audio examples or the
+PESQ/STOI tests.
 
 | | |
 | --- | --- |
@@ -32,7 +62,33 @@ python quick_run.py
 | Hardware | Apple M4, macOS, **CPU only**, no GPU |
 | numpy BLAS backend | Accelerate |
 
-The notebook and `quick_run.py` build the same dataset from the same seeds and solve for
+Reproduced independently on three machines across two architectures and two BLAS
+libraries: identical held-out MSE figures to four decimal places, and PASS on every cell.
+
+### The full study locally
+
+This additionally produces the figures, the audio examples, the PESQ/STOI tests and the
+unseen-noise extension. Install the extra dependencies into the same virtual environment,
+then run the scripts in order:
+
+```bash
+pip install matplotlib pesq pystoi
+
+python build_data.py
+python verify_loss.py
+python run_all.py                # ~70 min
+python make_plots.py             # -> figures/
+python export_audio.py           # -> audio/
+python independent_metrics.py
+python extension.py
+python make_report.py            # -> FIR_psychoacoustic_3a_RESULTS.md
+```
+
+The same sequence runs unchanged on Windows once the virtual environment is active.
+`extension.py` needs the MS-SNSD noise recordings; set `MSSNSD_DIR` to your checkout if
+it is not in the repository folder.
+
+The notebook and these scripts build the same dataset from the same seeds and solve for
 the same filters; the shared definitions in the notebook are copies of those in
 `common.py` and `build_data.py`.
 
@@ -41,8 +97,6 @@ the same filters; the shared definitions in the notebook are copies of those in
 rather than from this code; numpy's 2.3.0 release notes describe them as a known
 Accelerate problem, harmless, with a fix promised by Apple. The verification check below
 passes with six orders of magnitude of margin on the same run that prints them.
-
-The full study is `run_all.py` (~70 min).
 
 ### Verification check
 
